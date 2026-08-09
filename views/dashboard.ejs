@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <title>Dashboard — paired up</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/nav') %>
+  <main class="page">
+    <h1>Dein Dashboard</h1>
+
+    <% if (incoming.length > 0) { %>
+      <section class="block">
+        <h2>Offene Partner-Anfragen</h2>
+        <div class="request-list">
+          <% incoming.forEach(function(i) { %>
+            <div class="request-row">
+              <span><strong><%= i.from.name %></strong> möchte dein Accountability-Partner werden.</span>
+              <div class="request-actions">
+                <form method="POST" action="/anfragen/<%= i.request.id %>/annehmen">
+                  <button type="submit" class="btn-small">Annehmen</button>
+                </form>
+                <form method="POST" action="/anfragen/<%= i.request.id %>/ablehnen">
+                  <button type="submit" class="btn-small btn-ghost">Ablehnen</button>
+                </form>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <% if (outgoing.length > 0) { %>
+      <section class="block">
+        <h2>Gesendete Anfragen</h2>
+        <div class="request-list">
+          <% outgoing.forEach(function(o) { %>
+            <div class="request-row">
+              <span>Warte auf Antwort von <strong><%= o.to.name %></strong></span>
+            </div>
+          <% }); %>
+        </div>
+      </section>
+    <% } %>
+
+    <section class="block">
+      <h2>Deine Partnerschaften</h2>
+      <% if (myPartnerships.length === 0) { %>
+        <div class="empty-state">
+          <p>Noch keine Partnerschaft. Such dir in der <a href="/community">Community</a> jemanden.</p>
+        </div>
+      <% } else { %>
+        <div class="partnership-list">
+          <% myPartnerships.forEach(function(mp) { %>
+            <a class="partnership-card" href="/partnerschaft/<%= mp.partnership.id %>">
+              <div class="partnership-card-top">
+                <div class="avatar avatar-sm"><%= mp.other.name.charAt(0).toUpperCase() %></div>
+                <h3><%= mp.other.name %></h3>
+                <% if (mp.checkinDue) { %>
+                  <span class="badge badge-warning">Check-in fällig</span>
+                <% } %>
+              </div>
+              <div class="partnership-card-goals">
+                <p><strong>Dein Ziel:</strong>
+                  <% if (mp.myGoal) { %>
+                    <%= mp.myGoal.title %>
+                    <% if (mp.myGoal.status === 'vorschlag') { %> <span class="badge badge-neutral">wartet auf Bestätigung</span><% } %>
+                  <% } else { %>
+                    <span class="muted">noch nicht festgelegt</span>
+                  <% } %>
+                </p>
+                <p><strong><%= mp.other.name %>s Ziel:</strong>
+                  <% if (mp.theirGoal) { %>
+                    <%= mp.theirGoal.title %>
+                    <% if (mp.theirGoal.status === 'vorschlag') { %> <span class="badge badge-neutral">wartet auf deine Bestätigung</span><% } %>
+                  <% } else { %>
+                    <span class="muted">noch nicht festgelegt</span>
+                  <% } %>
+                </p>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

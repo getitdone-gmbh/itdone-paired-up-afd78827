@@ -1,0 +1,17 @@
+{
+  "name": "paired-up",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ejs": "^3.1.10",
+    "bcryptjs": "^2.4.3",
+    "cookie-session": "^2.1.0"
+  }
+}

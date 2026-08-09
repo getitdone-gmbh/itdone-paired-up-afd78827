@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <title>Anmelden — paired up</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/nav') %>
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1>Willkommen zurück</h1>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      <form method="POST" action="/anmelden" class="form">
+        <label for="email">E-Mail</label>
+        <input type="email" id="email" name="email" value="<%= email %>" required />
+
+        <label for="password">Passwort</label>
+        <input type="password" id="password" name="password" required />
+
+        <button type="submit" class="btn btn-full">Anmelden</button>
+      </form>
+      <p class="muted small">Noch kein Konto? <a href="/registrieren">Jetzt registrieren</a></p>
+    </div>
+  </main>
+</body>
+</html>

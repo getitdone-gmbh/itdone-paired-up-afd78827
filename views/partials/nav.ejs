@@ -1,0 +1,15 @@
+<header class="nav">
+  <a class="brand" href="/">paired up</a>
+  <nav class="nav-links">
+    <% if (user) { %>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/community">Community</a>
+      <form action="/abmelden" method="POST" class="inline-form">
+        <button type="submit" class="link-btn">Abmelden</button>
+      </form>
+    <% } else { %>
+      <a href="/anmelden">Anmelden</a>
+      <a class="btn-small" href="/registrieren">Kostenlos starten</a>
+    <% } %>
+  </nav>
+</header>

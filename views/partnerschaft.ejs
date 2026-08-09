@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <title><%= other.name %> — paired up</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/nav') %>
+  <main class="page">
+    <a class="back-link" href="/dashboard">&larr; Zum Dashboard</a>
+    <h1>Partnerschaft mit <%= other.name %></h1>
+
+    <div class="goal-columns">
+      <!-- MY GOAL -->
+      <section class="goal-col">
+        <h2>Dein Ziel</h2>
+        <% if (!myGoal) { %>
+          <div class="card">
+            <p class="muted">Lege ein Ziel fest, zu dem du dich vor <%= other.name %> committest.</p>
+            <form method="POST" action="/partnerschaft/<%= p.id %>/ziel" class="form">
+              <label for="title">Ziel</label>
+              <input type="text" id="title" name="title" placeholder="z.B. 3x pro Woche laufen gehen" required />
+
+              <label for="frequency">Wie oft wird geprüft?</label>
+              <select id="frequency" name="frequency" required>
+                <option value="taeglich">Täglich</option>
+                <option value="woechentlich">Wöchentlich</option>
+              </select>
+
+              <label for="strafe">Eure vereinbarte Strafe, falls du es nicht schaffst</label>
+              <textarea id="strafe" name="strafe" placeholder="z.B. 20€ an eine gemeinnützige Organisation spenden" required></textarea>
+
+              <button type="submit" class="btn btn-full">Ziel vorschlagen</button>
+            </form>
+          </div>
+        <% } else { %>
+          <div class="card">
+            <h3><%= myGoal.title %></h3>
+            <p class="meta">Prüfung: <%= FREQ_LABEL[myGoal.frequency] %></p>
+            <p class="meta"><strong>Strafe:</strong> <%= myGoal.strafe %></p>
+            <% if (myGoal.status === 'vorschlag') { %>
+              <span class="badge badge-neutral">Wartet auf Bestätigung von <%= other.name %></span>
+            <% } else { %>
+              <span class="badge badge-success">Aktiv seit <%= fmtDate(myGoal.activatedAt) %></span>
+            <% } %>
+          </div>
+
+          <% if (myGoal.status === 'aktiv' && myGoalCheckins.length > 0) { %>
+            <div class="history">
+              <h3>Historie (von <%= other.name %> geprüft)</h3>
+              <ul class="history-list">
+                <% myGoalCheckins.forEach(function(c) { %>
+                  <li class="history-item <%= c.result === 'erreicht' ? 'history-ok' : 'history-fail' %>">
+                    <span class="history-period"><%= c.period %></span>
+                    <span class="badge <%= c.result === 'erreicht' ? 'badge-success' : 'badge-danger' %>"><%= RESULT_LABEL[c.result] %></span>
+                    <% if (c.comment) { %><p class="history-comment"><%= c.comment %></p><% } %>
+                    <% if (c.result === 'nicht_erreicht') { %>
+                      <p class="strafe-note">Strafe fällig: <%= myGoal.strafe %></p>
+                    <% } %>
+                  </li>
+                <% }); %>
+              </ul>
+            </div>
+          <% } %>
+        <% } %>
+      </section>
+
+      <!-- THEIR GOAL -->
+      <section class="goal-col">
+        <h2><%= other.name %>s Ziel</h2>
+        <% if (!theirGoal) { %>
+          <div class="card">
+            <p class="muted"><%= other.name %> hat noch kein Ziel festgelegt.</p>
+          </div>
+        <% } else { %>
+          <div class="card">
+            <h3><%= theirGoal.title %></h3>
+            <p class="meta">Prüfung: <%= FREQ_LABEL[theirGoal.frequency] %></p>
+            <p class="meta"><strong>Strafe:</strong> <%= theirGoal.strafe %></p>
+
+            <% if (theirGoal.status === 'vorschlag') { %>
+              <span class="badge badge-neutral">Wartet auf deine Bestätigung</span>
+              <form method="POST" action="/partnerschaft/<%= p.id %>/ziel/bestaetigen" class="inline-form-block">
+                <button type="submit" class="btn btn-full">Ziel &amp; Strafe bestätigen</button>
+              </form>
+            <% } else { %>
+              <span class="badge badge-success">Aktiv seit <%= fmtDate(theirGoal.activatedAt) %></span>
+            <% } %>
+          </div>
+
+          <% if (theirGoal.status === 'aktiv') { %>
+            <% if (theirGoalDuePeriod) { %>
+              <div class="card checkin-card">
+                <h3>Check-in für <%= theirGoalDuePeriod %></h3>
+                <p class="muted">Hat <%= other.name %> das Ziel in diesem Zeitraum erreicht?</p>
+                <form method="POST" action="/partnerschaft/<%= p.id %>/checkin" class="form">
+                  <div class="btn-choice">
+                    <label class="choice-label">
+                      <input type="radio" name="result" value="erreicht" required /> Erreicht
+                    </label>
+                    <label class="choice-label">
+                      <input type="radio" name="result" value="nicht_erreicht" /> Nicht erreicht
+                    </label>
+                  </div>
+                  <label for="comment">Kommentar (optional)</label>
+                  <textarea id="comment" name="comment" placeholder="Kurze Notiz zum Zeitraum"></textarea>
+                  <button type="submit" class="btn btn-full">Check-in absenden</button>
+                </form>
+              </div>
+            <% } %>
+
+            <% if (theirGoalCheckins.length > 0) { %>
+              <div class="history">
+                <h3>Historie</h3>
+                <ul class="history-list">
+                  <% theirGoalCheckins.forEach(function(c) { %>
+                    <li class="history-item <%= c.result === 'erreicht' ? 'history-ok' : 'history-fail' %>">
+                      <span class="history-period"><%= c.period %></span>
+                      <span class="badge <%= c.result === 'erreicht' ? 'badge-success' : 'badge-danger' %>"><%= RESULT_LABEL[c.result] %></span>
+                      <% if (c.comment) { %><p class="history-comment"><%= c.comment %></p><% } %>
+                      <% if (c.result === 'nicht_erreicht') { %>
+                        <p class="strafe-note">Strafe fällig: <%= theirGoal.strafe %></p>
+                      <% } %>
+                    </li>
+                  <% }); %>
+                </ul>
+              </div>
+            <% } %>
+          <% } %>
+        <% } %>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

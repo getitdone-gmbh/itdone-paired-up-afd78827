@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <title>Community — paired up</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/nav') %>
+  <main class="page">
+    <h1>Community</h1>
+    <p class="muted">Finde jemanden, mit dem du dich gegenseitig committen willst.</p>
+
+    <% if (others.length === 0) { %>
+      <div class="empty-state">
+        <p>Noch ist hier niemand anderes registriert. Lade Freunde ein, dann füllt sich die Liste.</p>
+      </div>
+    <% } else { %>
+      <div class="member-grid">
+        <% others.forEach(function(o) { %>
+          <div class="member-card">
+            <div class="avatar"><%= o.user.name.charAt(0).toUpperCase() %></div>
+            <div class="member-info">
+              <h3><%= o.user.name %></h3>
+              <% if (o.relation === 'partner') { %>
+                <span class="badge badge-success">Bereits Partner</span>
+              <% } else if (o.relation === 'pending_out') { %>
+                <span class="badge badge-neutral">Anfrage gesendet</span>
+              <% } else if (o.relation === 'pending_in') { %>
+                <span class="badge badge-neutral">Hat dir eine Anfrage gesendet</span>
+              <% } else { %>
+                <form method="POST" action="/community/anfrage/<%= o.user.id %>">
+                  <button type="submit" class="btn-small">Partner-Anfrage senden</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </main>
+</body>
+</html>

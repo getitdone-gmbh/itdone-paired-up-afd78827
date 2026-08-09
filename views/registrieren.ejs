@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <title>Registrieren — paired up</title>
+  <%- include('partials/head') %>
+</head>
+<body>
+  <%- include('partials/nav') %>
+  <main class="auth-page">
+    <div class="auth-card">
+      <h1>Konto erstellen</h1>
+      <p class="muted">Finde deinen Accountability-Partner und leg direkt los.</p>
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      <form method="POST" action="/registrieren" class="form">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" value="<%= name %>" required />
+
+        <label for="email">E-Mail</label>
+        <input type="email" id="email" name="email" value="<%= email %>" required />
+
+        <label for="password">Passwort</label>
+        <input type="password" id="password" name="password" minlength="6" required />
+
+        <button type="submit" class="btn btn-full">Konto erstellen</button>
+      </form>
+      <p class="muted small">Schon dabei? <a href="/anmelden">Hier anmelden</a></p>
+    </div>
+  </main>
+</body>
+</html>
